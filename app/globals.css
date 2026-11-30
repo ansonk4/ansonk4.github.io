@@ -224,7 +224,9 @@ img {
 
 /*
  * Liquid glass: a soft frosted patch behind each piece of content, so the
- * sharks blur as they swim under text and buttons. There is no box or
+ * sharks blur as they swim under text. The corner buttons get none: a patch
+ * that small read as a blank square cut out of a passing shark, so the
+ * sharks swim behind the icons in full. There is no box or
  * border: the blur fades out over --glass-feather around the content.
  * Only applies while the sharks are showing.
  */
@@ -267,21 +269,6 @@ img {
   mask-composite: intersect;
 }
 
-/* Round buttons get a round patch that fades from the middle. */
-:root:not([data-sharks="off"]) .ascii-sharks ~ .site-canvas :is(.theme-toggle, .sharks-toggle)::before {
-  content: "";
-  position: absolute;
-  inset: -6px;
-  z-index: -1;
-  border-radius: 50%;
-  pointer-events: none;
-  background: var(--glass-tint);
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
-  -webkit-mask-image: radial-gradient(closest-side, #000 55%, transparent 100%);
-  mask-image: radial-gradient(closest-side, #000 55%, transparent 100%);
-}
-
 /*
  * Once the ocean script runs, it frosts the water under these patches inside its own
  * canvas (lib/ascii-sharks/renderer.ts): no grid, fish or wake there, and the sharks pass
@@ -292,9 +279,7 @@ img {
     .intro-panel,
     .content-sections,
     .playground-quote,
-    .research-asset,
-    .theme-toggle,
-    .sharks-toggle
+    .research-asset
   )::before {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
@@ -337,13 +322,22 @@ img {
       .intro-panel,
       .content-sections,
       .playground-quote,
-      .research-asset,
-      .theme-toggle,
-      .sharks-toggle
+      .research-asset
     )::before {
     background: var(--color-page);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
+  }
+
+  /* The corner buttons have no glass, so give them a plain round backing here. */
+  :root:not([data-sharks="off"]) .ascii-sharks ~ .site-canvas :is(.theme-toggle, .sharks-toggle)::before {
+    content: "";
+    position: absolute;
+    inset: -6px;
+    z-index: -1;
+    border-radius: 50%;
+    pointer-events: none;
+    background: var(--color-page);
   }
 }
 

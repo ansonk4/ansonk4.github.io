@@ -18,9 +18,6 @@ const SCROLL_MARGIN = 128;
  * the engine sets <html data-canvas-glass>, which turns off the CSS backdrop-filter.
  */
 const GLASS_PANELS = ".intro-panel, .content-sections, .playground-quote, .research-asset";
-const GLASS_BUTTONS = ".theme-toggle, .sharks-toggle";
-/** How far the round buttons' patch reaches past the button (the CSS `inset: -6px`). */
-const BUTTON_REACH = 6;
 /**
  * The panels' glass hugs their text and images instead of covering the whole box, so
  * empty space (the right side of a short line, the gaps between sections) stays clear water.
@@ -72,7 +69,7 @@ export class OceanEngine {
     this.intersectionObserver.observe(this.page);
     // Content that changes size can move the glass without resizing the page.
     this.glassObserver = new ResizeObserver(() => this.measureGlass());
-    document.querySelectorAll(`${GLASS_PANELS}, ${GLASS_BUTTONS}`).forEach((el) => this.glassObserver.observe(el));
+    document.querySelectorAll(GLASS_PANELS).forEach((el) => this.glassObserver.observe(el));
 
     this.reducedMotion.addEventListener("change", this.onMotionPreference);
     document.addEventListener("visibilitychange", this.onVisibilityChange);
@@ -170,10 +167,8 @@ export class OceanEngine {
           feather,
         });
       };
-      const add = (el: Element, reach: number, round: boolean) => addRect(el.getBoundingClientRect(), reach, round);
       const panelReach = feather + (origin.width < NARROW ? 0 : GLASS_PAD_WIDE);
       site.querySelectorAll(GLASS_PANELS).forEach((el) => this.fitText(el, (r) => addRect(r, panelReach, false)));
-      site.querySelectorAll(GLASS_BUTTONS).forEach((el) => add(el, BUTTON_REACH, true));
     }
     this.renderer.setGlass(patches);
     document.documentElement.dataset.canvasGlass = "";

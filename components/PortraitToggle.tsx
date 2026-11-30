@@ -13,16 +13,12 @@ const portraitSizes = "(max-width: 340px) 50vw, (max-width: 560px) 170px, (max-w
 
 export function PortraitToggle({ name }: PortraitToggleProps) {
   const [showAlternate, setShowAlternate] = useState(false);
-  const [hasSwapped, setHasSwapped] = useState(false);
 
   return (
     <button
       type="button"
-      className={hasSwapped ? "portrait-wrap" : "portrait-wrap portrait-wrap-peek"}
-      onClick={() => {
-        setHasSwapped(true);
-        setShowAlternate((current) => !current);
-      }}
+      className="portrait-wrap"
+      onClick={() => setShowAlternate((current) => !current)}
       aria-label={`Swap portrait image for ${name}`}
       aria-pressed={showAlternate}
       data-portrait={showAlternate ? "alternate" : "default"}
@@ -45,6 +41,10 @@ export function PortraitToggle({ name }: PortraitToggleProps) {
         loading="eager"
         className="portrait-image portrait-image-alternate"
       />
+      <svg className="portrait-swap-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M20 12a8 8 0 1 1-2.34-5.66" />
+        <path d="M20 4v4.5h-4.5" />
+      </svg>
     </button>
   );
 }

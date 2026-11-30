@@ -503,56 +503,40 @@ img {
   opacity: 1;
 }
 
-/* Textless hint that the portrait swaps: shortly after load the drawing
-   crossfades to the real photo and back once, and on hover the real photo
-   shows through. Both stop once the visitor has clicked. */
-.portrait-wrap-peek[data-portrait="default"] .portrait-image-alternate {
-  animation: portrait-peek-in 2200ms ease-in-out 1000ms 1 both;
+/* Small swap glyph just under the portrait: the only hint that the picture
+   toggles. Faint at rest, clearer and half-turned on hover. */
+.portrait-swap-icon {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  z-index: 2;
+  width: 15px;
+  height: 15px;
+  margin: 6px 0 0 -7.5px;
+  fill: none;
+  stroke: var(--color-text);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.35;
+  pointer-events: none;
+  transition: opacity 200ms ease, transform 400ms ease;
 }
 
-.portrait-wrap-peek[data-portrait="default"] .portrait-image-default {
-  animation: portrait-peek-out 2200ms ease-in-out 1000ms 1 both;
-}
-
-@media (hover: hover) {
-  .portrait-wrap-peek[data-portrait="default"]:hover .portrait-image-alternate {
-    animation: none;
-    opacity: 0.4;
-  }
-
-  .portrait-wrap-peek[data-portrait="default"]:hover .portrait-image-default {
-    animation: none;
-  }
-}
-
-@keyframes portrait-peek-in {
-  0%,
-  100% {
-    opacity: 0;
-  }
-
-  30%,
-  65% {
-    opacity: 1;
-  }
-}
-
-@keyframes portrait-peek-out {
-  0%,
-  100% {
-    opacity: 1;
-  }
-
-  30%,
-  65% {
-    opacity: 0;
-  }
+.portrait-wrap:hover .portrait-swap-icon,
+.portrait-wrap:focus-visible .portrait-swap-icon {
+  opacity: 0.8;
+  transform: rotate(180deg);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .portrait-wrap-peek[data-portrait="default"] .portrait-image-alternate,
-  .portrait-wrap-peek[data-portrait="default"] .portrait-image-default {
-    animation: none;
+  .portrait-swap-icon {
+    transition: opacity 200ms ease;
+  }
+
+  .portrait-wrap:hover .portrait-swap-icon,
+  .portrait-wrap:focus-visible .portrait-swap-icon {
+    transform: none;
   }
 }
 
@@ -1100,7 +1084,7 @@ img {
 
   .hero-grid {
     grid-template-columns: 1fr;
-    row-gap: 20px;
+    row-gap: 32px;
   }
 
   .portrait-wrap {
@@ -1171,7 +1155,7 @@ img {
 @media (max-width: 420px) {
   .hero-grid {
     grid-template-columns: 1fr;
-    row-gap: 20px;
+    row-gap: 32px;
   }
 
   .portrait-wrap {

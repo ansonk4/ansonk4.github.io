@@ -303,8 +303,8 @@ export interface GlassPatch {
 const GLASS_BLUR_CELLS = 0.75;
 /** Phone width, in CSS px. */
 const NARROW = 560;
-/** Smallest cell width on phones, in CSS px (8 elsewhere). */
-const NARROW_CELL = 6;
+/** Cell width at every viewport size, in CSS px: the fine grid phones got first. */
+const CELL = 6;
 
 function inTriangle(
   px: number, py: number,
@@ -459,8 +459,8 @@ export class AsciiRenderer {
     this.height = height;
     this.viewHeight = viewHeight;
     this.dpr = dpr;
-    // Phones get finer cells (local change), so each shark is drawn with more of them.
-    this.cw = clamp(Math.round(width / 124), width < NARROW ? NARROW_CELL : 8, 13);
+    // One fine cell size everywhere, so sharks are drawn in the same detail at any width.
+    this.cw = CELL;
     this.ch = Math.round(this.cw * 1.45);
     this.cols = Math.ceil(width / this.cw);
     this.rows = Math.ceil(height / this.ch);

@@ -41,10 +41,10 @@ export function PortraitToggle({ name }: PortraitToggleProps) {
         loading="eager"
         className="portrait-image portrait-image-alternate"
       />
-      <svg className="portrait-swap-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-        <path d="M20 12a8 8 0 1 1-2.34-5.66" />
-        <path d="M20 4v4.5h-4.5" />
-      </svg>
+      <span className="portrait-dots" aria-hidden="true">
+        <span className={showAlternate ? "portrait-dot" : "portrait-dot portrait-dot-on"} />
+        <span className={showAlternate ? "portrait-dot portrait-dot-on" : "portrait-dot"} />
+      </span>
     </button>
   );
 }

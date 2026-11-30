@@ -301,8 +301,6 @@ export interface GlassPatch {
 
 /** How soft the sharks get under the glass, in cells. */
 const GLASS_BLUR_CELLS = 0.75;
-/** Phone width, in CSS px. */
-const NARROW = 560;
 /** Cell width at every viewport size, in CSS px: the fine grid phones got first. */
 const CELL = 6;
 

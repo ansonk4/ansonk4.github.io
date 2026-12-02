@@ -41,6 +41,10 @@ export function PortraitToggle({ name }: PortraitToggleProps) {
         loading="eager"
         className="portrait-image portrait-image-alternate"
       />
+      <span className="portrait-dots" aria-hidden="true">
+        <span className={showAlternate ? "portrait-dot" : "portrait-dot portrait-dot-on"} />
+        <span className={showAlternate ? "portrait-dot portrait-dot-on" : "portrait-dot"} />
+      </span>
     </button>
   );
 }

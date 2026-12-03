@@ -83,6 +83,18 @@ export interface Shark {
   enterAt: number;
   /** World time after which the entrance ends regardless, so no shark lingers off-screen. */
   enterUntil: number;
+  /**
+   * Still waiting for its turn to swim in: not simulated or drawn. Its start point is only
+   * worked out when its turn comes, against the screen as it is then, so a scroll during
+   * the wait can't leave it frozen in plain view.
+   */
+  waiting: boolean;
+  /** Entrance edge (0 left, 1 right, 2 bottom, 3 top) and the random picks that place it. */
+  enterSide: number;
+  enterAlong: number;
+  enterLag: number;
+  enterTilt: number;
+  enterReach: number;
 }
 
 export interface WorldEvent {
@@ -172,8 +184,6 @@ export class World {
     // of it to stay recognisable (local change).
     const baseLength = clamp(minSide * (W < 560 ? 0.68 : 0.44), 170, 430);
     const sharkCount = this.sharkSpecs.length;
-    const viewTop = this.viewCenterY - this.viewHeight / 2;
-    const viewH = this.viewHeight;
     // Entrance sides (0 left, 1 right, 2 bottom, 3 top), dealt from shuffled decks of all
     // four so they come from every edge without bunching up on one.
     const sides: number[] = [];
@@ -205,40 +215,16 @@ export class World {
       const orbitRadius = minSide * rand(0.28, 0.4);
       const a = (i / sharkCount) * TAU + rand(-0.4, 0.4);
       const orbitDir: 1 | -1 = i % 2 === 0 ? 1 : -1;
-      let x = W / 2 + Math.cos(a) * orbitRadius * (W / minSide) * 0.9;
-      let y = cy0 + Math.sin(a) * orbitRadius;
-      let heading = a + (orbitDir * Math.PI) / 2;
-      // Swim in toward (enterX, enterY); the patrol circuit takes over once it gets there.
-      let enterX = W / 2;
-      let enterY = cy0;
-      if (this.entrance) {
-        // Snout just past the edge, body trailing behind it off-screen.
-        const lag = length * rand(0.04, 0.2);
-        const side = sides[i];
-        if (side === 2 || side === 3) {
-          x = rand(0.15, 0.85) * W;
-          y = side === 2 ? viewTop + viewH + lag : viewTop - lag;
-        } else {
-          x = side === 0 ? -lag : W + lag;
-          y = viewTop + viewH * rand(0.2, 0.8);
-        }
-        // Head in at a slant rather than straight for the middle, and aim for a point part
-        // of the way across along that line, so each shark cuts its own path.
-        const inward = [0, Math.PI, -Math.PI / 2, Math.PI / 2][side];
-        heading = inward + rand(-0.75, 0.75);
-        const across = side < 2 ? W : viewH;
-        const reach = clamp(across * rand(0.25, 0.4), length * 0.8, length * 1.6);
-        enterX = clamp(x + Math.cos(heading) * reach, W * 0.2, W * 0.8);
-        enterY = clamp(y + Math.sin(heading) * reach, viewTop + viewH * 0.22, viewTop + viewH * 0.78);
-        heading = Math.atan2(enterY - y, enterX - x);
-      }
+      const x = W / 2 + Math.cos(a) * orbitRadius * (W / minSide) * 0.9;
+      const y = cy0 + Math.sin(a) * orbitRadius;
+      const heading = a + (orbitDir * Math.PI) / 2;
       const nodes = new Float32Array(SHARK_NODES * 2);
       const seg = length / (SHARK_NODES - 1);
       for (let n = 0; n < SHARK_NODES; n++) {
         nodes[n * 2] = x - Math.cos(heading) * seg * n;
         nodes[n * 2 + 1] = y - Math.sin(heading) * seg * n;
       }
-      this.sharks.push({
+      const shark: Shark = {
         id: i + 1,
         kind,
         length,
@@ -255,11 +241,20 @@ export class World {
         retargetAt: 0,
         depth: size,
         entering: this.entrance,
-        enterX,
-        enterY,
+        // Swim in toward (enterX, enterY); the patrol circuit takes over once it gets there.
+        enterX: W / 2,
+        enterY: cy0,
         enterAt: this.time + (this.entrance ? delays[i] : 0),
         enterUntil: this.time + (this.entrance ? delays[i] : 0) + 12,
-      });
+        waiting: this.entrance,
+        enterSide: sides[i],
+        enterAlong: rand(0, 1),
+        enterLag: rand(0.04, 0.2),
+        enterTilt: rand(-0.75, 0.75),
+        enterReach: rand(0.25, 0.4),
+      };
+      if (this.entrance) this.placeEntrance(shark);
+      this.sharks.push(shark);
     }
     // Smaller (farther) sharks draw first so the big one swims over them.
     this.sharks.sort((a, b) => a.length - b.length);
@@ -293,6 +288,44 @@ export class World {
       }
     }
     this.bucketNext = new Int32Array(this.fish.length);
+  }
+
+  /**
+   * Put a shark just past its entrance edge of the screen as it is now, aimed at a point
+   * part of the way across, with its body trailing behind it off-screen.
+   */
+  private placeEntrance(sh: Shark) {
+    const W = this.width;
+    const viewH = this.viewHeight;
+    const viewTop = this.viewCenterY - viewH / 2;
+    const L = sh.length;
+    const side = sh.enterSide;
+    // Snout just past the edge, body trailing behind it off-screen.
+    const lag = L * sh.enterLag;
+    let x: number;
+    let y: number;
+    if (side === 2 || side === 3) {
+      x = (0.15 + 0.7 * sh.enterAlong) * W;
+      y = side === 2 ? viewTop + viewH + lag : viewTop - lag;
+    } else {
+      x = side === 0 ? -lag : W + lag;
+      y = viewTop + viewH * (0.2 + 0.6 * sh.enterAlong);
+    }
+    // Head in at a slant rather than straight for the middle, and aim for a point part
+    // of the way across along that line, so each shark cuts its own path.
+    const inward = [0, Math.PI, -Math.PI / 2, Math.PI / 2][side];
+    let heading = inward + sh.enterTilt;
+    const across = side < 2 ? W : viewH;
+    const reach = clamp(across * sh.enterReach, L * 0.8, L * 1.6);
+    sh.enterX = clamp(x + Math.cos(heading) * reach, W * 0.2, W * 0.8);
+    sh.enterY = clamp(y + Math.sin(heading) * reach, viewTop + viewH * 0.22, viewTop + viewH * 0.78);
+    heading = Math.atan2(sh.enterY - y, sh.enterX - x);
+    sh.heading = heading;
+    const seg = L / (SHARK_NODES - 1);
+    for (let n = 0; n < SHARK_NODES; n++) {
+      sh.nodes[n * 2] = x - Math.cos(heading) * seg * n;
+      sh.nodes[n * 2 + 1] = y - Math.sin(heading) * seg * n;
+    }
   }
 
   splash(x: number, y: number) {
@@ -456,6 +489,7 @@ export class World {
       // half of the shark, so fish also give the flanks a wide berth.
       let fear = 0;
       for (const sh of sharks) {
+        if (sh.waiting) continue;
         const fearR = sh.length * 0.6 + 60;
         let best = Infinity;
         let bx = 0;
@@ -553,12 +587,16 @@ export class World {
     for (const sh of sharks) {
       const L = sh.length;
       const nodes = sh.nodes;
+      // Not its turn to swim in yet. When it comes, start from just past the edge of the
+      // screen as it is now: the reader may have scrolled since the page loaded.
+      if (sh.waiting) {
+        if (time < sh.enterAt) continue;
+        sh.waiting = false;
+        this.placeEntrance(sh);
+      }
+
       const hx = nodes[0];
       const hy = nodes[1];
-
-      // Not its turn to swim in yet: hold still just off-screen.
-      if (sh.entering && time < sh.enterAt) continue;
-
       sh.hunger = Math.min(1, sh.hunger + dt * 0.03);
 
       // Momentum.
@@ -572,11 +610,16 @@ export class World {
 
       if (sh.entering) {
         // Swimming in: done once the snout is well inside the screen and near its entry
-        // point (or has been inside a while), or if it's somehow taking too long.
+        // point, or past it (a shark can't turn tightly enough to circle back to it, and
+        // trying left it looping along the edge), or has been inside a while; or if it's
+        // somehow taking too long.
         const m = Math.min(L * 0.3, W * 0.2, viewH * 0.2);
         const inside = hx > m && hx < W - m && Math.abs(hy - cyW) < viewH / 2 - m;
-        const near = Math.hypot(sh.enterX - hx, sh.enterY - hy) < L * 0.6;
-        if ((inside && (near || time > sh.enterAt + 4)) || time > sh.enterUntil) {
+        const toX = sh.enterX - hx;
+        const toY = sh.enterY - hy;
+        const near = Math.hypot(toX, toY) < L * 0.6;
+        const passed = toX * Math.cos(sh.heading) + toY * Math.sin(sh.heading) < 0;
+        if ((inside && (near || passed || time > sh.enterAt + 4)) || time > sh.enterUntil) {
           sh.entering = false;
         }
       }
@@ -627,17 +670,20 @@ export class World {
         dy += ((cyW - hy) / d) * w;
       }
 
-      // Give other sharks room.
+      // Give other sharks room. A shark swimming in barely yields: sharks already
+      // patrolling the lower part of the screen used to shove it straight back out, so it
+      // circled just below the bottom edge. The patrolling shark makes room instead.
+      const yieldK = entering ? 0.15 : 1;
       for (const other of sharks) {
         // A shark still waiting off-screen to swim in isn't in anyone's way yet.
-        if (other === sh || (other.entering && time < other.enterAt)) continue;
+        if (other === sh || other.waiting) continue;
         for (let k = 0; k < SHARK_NODES; k += 4) {
           const ox = hx - other.nodes[k * 2];
           const oy = hy - other.nodes[k * 2 + 1];
           const d = Math.hypot(ox, oy);
           const range = (L + other.length) * 0.45;
           if (d < range && d > 1e-3) {
-            const w = (1 - d / range) * 3;
+            const w = (1 - d / range) * 3 * yieldK;
             dx += (ox / d) * w;
             dy += (oy / d) * w;
           }

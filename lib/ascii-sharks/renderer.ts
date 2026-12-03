@@ -724,6 +724,7 @@ export class AsciiRenderer {
       if (i >= 0) energy[i] = Math.min(1.6, energy[i] + 0.012 + f.alarm * 0.03);
     }
     for (const sh of world.sharks) {
+      if (sh.waiting) continue;
       // The tail sweeps the most water.
       for (let k = SHARK_NODES - 6; k < SHARK_NODES; k++) {
         const i = this.cellIndex(sh.nodes[k * 2], sh.nodes[k * 2 + 1]);
@@ -952,6 +953,8 @@ export class AsciiRenderer {
     sharkShadow.fill(0);
 
     for (const sh of sharks) {
+      // Not its turn to swim in yet: it stays out of sight until it starts moving.
+      if (sh.waiting) continue;
       const L = sh.length;
       const N = SHARK_NODES;
       const n = sh.nodes;

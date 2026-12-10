@@ -1,5 +1,5 @@
 export const settings = {
   showMisc: false,
-  showQuote: false,
+  showQuote: true,
   showSharks: true
 } as const;

@@ -32,11 +32,12 @@ export default function Home() {
         </div>
         {settings.showMisc && <RandomHeroPanel className="hero-panel-bottom" />}
         {settings.showQuote && (
-          <blockquote className="playground-quote">
-            <span>“This used to be our playground.</span>
-            <span>This was our playground.</span>
-            <span>This is our playground.”</span>
-          </blockquote>
+          <figure className="playground-quote">
+            <blockquote>
+              <p>Do not go gentle into that good night.</p>
+            </blockquote>
+            <figcaption>Dylan Thomas</figcaption>
+          </figure>
         )}
         <SkylineFooter />
       </div>

@@ -719,15 +719,34 @@ img {
   width: min(100%, 620px);
   margin: auto auto 0;
   padding-top: clamp(40px, 5vw, 56px);
-  color: var(--color-copy);
-  font-size: var(--type-body);
-  font-style: italic;
-  line-height: var(--type-body-leading);
   text-align: center;
 }
 
-.playground-quote span {
-  display: block;
+.playground-quote blockquote {
+  margin: 0;
+}
+
+.playground-quote p {
+  margin: 0;
+  color: var(--color-copy);
+  font-family: var(--font-tufte);
+  font-size: 1.32rem;
+  font-style: italic;
+  line-height: 1.5;
+}
+
+.playground-quote figcaption {
+  margin-top: 10px;
+  color: var(--color-copy);
+  font-family: var(--font-tufte);
+  font-size: var(--type-small);
+  font-variant: small-caps;
+  letter-spacing: 0.06em;
+  opacity: 0.72;
+}
+
+.playground-quote figcaption::before {
+  content: "— ";
 }
 
 .publications {

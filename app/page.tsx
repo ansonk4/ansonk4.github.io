@@ -9,6 +9,7 @@ import { CvSection } from "@/components/CvSection";
 import { EducationSection } from "@/components/EducationSection";
 import { Hero } from "@/components/Hero";
 import { PublicationsSection } from "@/components/PublicationsSection";
+import { Quote } from "@/components/Quote";
 import { RandomHeroPanel } from "@/components/RandomHeroPanel";
 import { SharksToggle } from "@/components/SharksToggle";
 import { SkylineFooter } from "@/components/SkylineFooter";
@@ -21,6 +22,7 @@ export default function Home() {
       <div className="site-canvas">
         <ThemeToggle />
         {settings.showSharks && <SharksToggle />}
+        {settings.showQuote && settings.quotePosition === "top" && <Quote position="top" />}
         <Hero profile={profile}>
           <Biography />
         </Hero>
@@ -31,14 +33,7 @@ export default function Home() {
           <CvSection id="teaching" title="Teaching" items={teaching} />
         </div>
         {settings.showMisc && <RandomHeroPanel className="hero-panel-bottom" />}
-        {settings.showQuote && (
-          <figure className="playground-quote">
-            <blockquote>
-              <p>Do not go gentle into that good night.</p>
-            </blockquote>
-            <figcaption>Dylan Thomas</figcaption>
-          </figure>
-        )}
+        {settings.showQuote && settings.quotePosition === "bottom" && <Quote position="bottom" />}
         <SkylineFooter />
       </div>
     </main>

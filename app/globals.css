@@ -722,6 +722,18 @@ img {
   text-align: center;
 }
 
+.playground-quote.quote-top {
+  margin: 0 auto clamp(16px, 2vw, 28px);
+  padding-top: 0;
+}
+
+/* Clear the corner buttons, which sit over the top of the page on phones. */
+@media (max-width: 640px) {
+  .playground-quote.quote-top {
+    padding-top: 30px;
+  }
+}
+
 .playground-quote blockquote {
   margin: 0;
 }

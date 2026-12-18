@@ -719,26 +719,48 @@ img {
   width: min(100%, 620px);
   margin: auto auto 0;
   padding-top: clamp(40px, 5vw, 56px);
-  color: var(--color-copy);
-  font-size: var(--type-body);
-  font-style: italic;
-  line-height: var(--type-body-leading);
   text-align: center;
 }
 
-.playground-quote span {
-  display: block;
+.playground-quote.quote-top {
+  width: auto;
+  max-width: min(100%, 620px);
+  margin: 0 0 clamp(16px, 2vw, 28px) auto;
+  padding-top: 0;
+  text-align: right;
 }
 
-.playground-quote cite {
-  display: block;
-  margin-top: 6px;
+/* Clear the corner buttons, which sit over the top of the page on phones. */
+@media (max-width: 640px) {
+  .playground-quote.quote-top {
+    padding-top: 30px;
+  }
+}
+
+.playground-quote blockquote {
+  margin: 0;
+}
+
+.playground-quote p {
+  margin: 0;
+  color: var(--color-copy);
+  font-family: var(--font-tufte);
+  font-size: 1.32rem;
+  font-style: italic;
+  line-height: 1.5;
+}
+
+.playground-quote figcaption {
+  margin-top: 10px;
+  color: var(--color-copy);
+  font-family: var(--font-tufte);
   font-size: var(--type-small);
-  font-style: normal;
-  opacity: 0.75;
+  font-variant: small-caps;
+  letter-spacing: 0.06em;
+  opacity: 0.72;
 }
 
-.playground-quote cite::before {
+.playground-quote figcaption::before {
   content: "— ";
 }
 

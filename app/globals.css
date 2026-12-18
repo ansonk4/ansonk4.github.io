@@ -730,6 +730,11 @@ img {
   display: block;
 }
 
+/* The quote belongs to the night page only. */
+:root:not([data-theme="dark"]) .playground-quote {
+  display: none;
+}
+
 .publications {
   --section-heading-size: 1.62rem;
   --section-item-size: 1.2rem;
@@ -935,7 +940,7 @@ img {
   overflow: visible;
 }
 
-.playground-quote + .skyline-wrap {
+:root[data-theme="dark"] .playground-quote + .skyline-wrap {
   margin-top: 0;
   padding-top: clamp(14px, 2vw, 22px);
 }

@@ -33,9 +33,10 @@ export default function Home() {
         {settings.showMisc && <RandomHeroPanel className="hero-panel-bottom" />}
         {settings.showQuote && (
           <blockquote className="playground-quote">
-            <span>“This used to be our playground.</span>
-            <span>This was our playground.</span>
-            <span>This is our playground.”</span>
+            <span>“Do not go gentle into that good night,</span>
+            <span>Old age should burn and rave at close of day;</span>
+            <span>Rage, rage against the dying of the light.”</span>
+            <cite>Dylan Thomas</cite>
           </blockquote>
         )}
         <SkylineFooter />

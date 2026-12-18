@@ -730,6 +730,18 @@ img {
   display: block;
 }
 
+.playground-quote cite {
+  display: block;
+  margin-top: 6px;
+  font-size: var(--type-small);
+  font-style: normal;
+  opacity: 0.75;
+}
+
+.playground-quote cite::before {
+  content: "— ";
+}
+
 /* The quote belongs to the night page only. */
 :root:not([data-theme="dark"]) .playground-quote {
   display: none;
